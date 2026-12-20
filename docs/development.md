@@ -20,7 +20,7 @@ All subsequent commands assume they're run from the repository root.
 ## Building
 
 ```sh
-cargo build
+cargo build --locked
 ```
 
 This builds the workspace: the `ndc-pinot` server binary, the `hasura-pinot` CLI binary, and the `ndc-pinot-core`/`common` library crates.
@@ -28,7 +28,7 @@ This builds the workspace: the `ndc-pinot` server binary, the `hasura-pinot` CLI
 ## Testing
 
 ```sh
-cargo test --all-features
+cargo test --all-features --locked
 ```
 
 Formatting is checked separately, and is expected to already be clean before you push:
@@ -37,7 +37,7 @@ Formatting is checked separately, and is expected to already be clean before you
 cargo fmt --check
 ```
 
-`cargo test --all-features` is a pure unit/snapshot suite: it exercises SQL generation, schema derivation, and config handling in isolation and never contacts a real Pinot cluster.
+`cargo test --all-features --locked` is a pure unit/snapshot suite: it exercises SQL generation, schema derivation, and config handling in isolation and never contacts a real Pinot cluster.
 
 ## Integration test (end-to-end)
 
@@ -79,7 +79,7 @@ CI includes the following workflows (see [`.github/workflows/`](../.github/workf
 
 | Workflow | What it runs |
 | --- | --- |
-| `build_and_test.yaml` | `cargo test --all-features` and `cargo fmt --check` — fast, no Docker. |
+| `build_and_test.yaml` | `cargo test --all-features --locked` and `cargo fmt --check` — fast, no Docker. |
 | `integration_test.yaml` | The end-to-end integration test above: brings up the Pinot cluster via Docker Compose, waits for a server to register, seeds it, starts the connector, and runs `ci/integration/smoke-test.sh`. The smoke test also drives a `useMultistageEngine=true` join straight against the broker, which confirms the stack is a genuine distributed cluster (a join has to be planned across the server) rather than a single-process shim. |
 | `release.yaml` | On a version tag, runs formatting and unit tests, builds the CLI for Linux/macOS (AMD64 and ARM64) and Windows (AMD64), publishes a multi-platform connector image to GHCR, and publishes the Hasura connector definition, CLI manifest, binaries, and checksums as a GitHub release. |
 
@@ -100,7 +100,7 @@ To retry a failed release, rerun its workflow from the Actions tab. If an asset 
 
 ## Running the manual local-testing stack
 
-A `docker-compose.yaml` at the repository root brings up a full local stack: a Pinot cluster, this connector, the Hasura v3 engine, and supporting services. It's intended for manual, interactive testing during development — use `cargo test --all-features` for anything that needs to run unattended or in CI.
+A `docker-compose.yaml` at the repository root brings up a full local stack: a Pinot cluster, this connector, the Hasura v3 engine, and supporting services. It's intended for manual, interactive testing during development — use `cargo test --all-features --locked` for anything that needs to run unattended or in CI.
 
 The stack is made up of:
 
